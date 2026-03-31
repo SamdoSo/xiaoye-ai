@@ -192,6 +192,89 @@ server {
 
 生产环境在 `.env` 中设置 `CORS_ORIGINS=https://your-domain.com`。
 
+### Docker 部署
+
+项目提供完整的 Docker 容器化部署方案，支持本地开发和生产环境。
+
+#### 文件说明
+
+| 文件 | 说明 |
+|------|------|
+| `docker-compose.yml` | 本地开发环境 |
+| `docker-compose.prod.yml` | 生产环境 |
+| `.env.example` | 本地开发环境变量模板 |
+| `.env.prod.example` | 生产环境变量模板 |
+| `deploy.sh` | 部署脚本 |
+| `deploy/` | Nginx 配置文件 |
+
+#### 本地开发
+
+```bash
+# 1. 配置环境变量
+cp .env.example .env
+# 编辑 .env 填入必要配置
+
+# 2. 启动服务
+docker-compose up -d --build
+
+# 3. 访问
+# 前端: http://localhost
+# 管理后台: http://localhost:81
+# 后端 API: http://localhost:8092
+```
+
+#### 生产部署 (宝塔面板)
+
+```bash
+# 1. 安装 Docker
+# 宝塔面板 -> 软件商店 -> Docker管理器
+
+# 2. 克隆代码
+cd /www/wwwroot
+git clone https://github.com/your-repo/xiaoye-ai.git
+cd xiaoye-ai
+
+# 3. 配置环境变量
+cp .env.prod.example .env.prod
+nano .env.prod  # 填入实际配置
+
+# 4. 启动 Docker 服务
+chmod +x deploy.sh
+./deploy.sh up
+```
+
+#### 宝塔 Nginx 配置
+
+1. **创建站点**: 宝塔面板 -> 网站 -> 添加站点
+   - 主站: `your-domain.com`
+   - 管理后台: `admin.your-domain.com`
+
+2. **配置反向代理**: 站点设置 -> 配置文件
+   - 主站配置参考 `deploy/bt-nginx-main.conf`
+   - 管理后台配置参考 `deploy/bt-nginx-admin.conf`
+
+3. **申请 SSL**: 站点设置 -> SSL -> Let's Encrypt
+
+#### 部署脚本命令
+
+```bash
+./deploy.sh up       # 启动服务
+./deploy.sh down     # 停止服务
+./deploy.sh restart  # 重启服务
+./deploy.sh logs     # 查看日志
+./deploy.sh update   # 更新部署
+./deploy.sh status   # 查看状态
+```
+
+#### 端口映射
+
+| 服务 | 主机端口 | 访问方式 |
+|------|---------|---------|
+| Backend | 127.0.0.1:8092 | Nginx 反代 |
+| Frontend | 127.0.0.1:3000 | Nginx 反代 |
+| Admin | 127.0.0.1:3001 | Nginx 反代 |
+| MySQL | 内部 | 仅 Docker 内部 |
+
 ## 参与贡献
 
 1. Fork 本仓库
